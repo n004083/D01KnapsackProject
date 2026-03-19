@@ -11,3 +11,7 @@ if item_sets:
 from src.visualization import plot_scatter
 if item_sets:
     plot_scatter(item_sets)
+# test_data.py 新增
+from src.data_handler import sort_by_item3_ratio
+if item_sets:
+    sorted_items = sort_by_item3_ratio(item_sets)
