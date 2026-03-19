@@ -7,3 +7,7 @@ from src.solvers import KnapsackSolver
 if item_sets:
     solver = KnapsackSolver(item_sets, 61500)  # 背包容量61500
     solver.solve()
+# test_data.py 新增
+from src.visualization import plot_scatter
+if item_sets:
+    plot_scatter(item_sets)
