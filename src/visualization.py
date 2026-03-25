@@ -9,8 +9,10 @@ plt.rcParams['axes.unicode_minus'] = False
 def plot_scatter(item_sets):
     """
     绘制D{0-1}KP物品重量-价值散点图
+    1. 放大画布尺寸；2. 增大散点；3. tight_layout自动调整布局
     :param item_sets: 项集列表，格式[[(w1,v1),(w2,v2),(w3,v3)], ...]
     """
+
     weights = []
     values = []
     # 提取所有物品的重量和价值
