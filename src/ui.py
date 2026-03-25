@@ -1,16 +1,17 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
+from tkinter.simpledialog import askstring
 
 # 导入模块
 from data_handler import read_d01kp_data
 from solvers import KnapsackSolver
 from visualization import plot_scatter
-from src.file_exporter import export_to_txt, export_to_excel  # Excel导出已导入
+from src.file_exporter import export_to_txt, export_to_excel
 
 # 常量
 DEFAULT_CAPACITY = 61500
 UI_TITLE = "D{0-1}KP动态规划求解系统"
-UI_SIZE = "1000x600"  # 加宽放所有按钮
+UI_SIZE = "950x600"
 
 class KnapsackUI:
     def __init__(self, root):
@@ -33,13 +34,12 @@ class KnapsackUI:
         self.label_file = tk.Label(frame_file, text="未选择文件", fg="gray")
         self.label_file.grid(row=0, column=1, sticky=tk.W, padx=5)
 
-        # 按钮
+        # 按钮（已合并导出功能，删除TXT按钮）
         tk.Button(frame_file, text="选择文件", command=self._select_file).grid(row=0, column=2, padx=5)
         tk.Button(frame_file, text="读取数据", command=self._read_data).grid(row=0, column=3, padx=5)
         tk.Button(frame_file, text="绘制散点图", command=self._plot_scatter).grid(row=0, column=4, padx=5)
         tk.Button(frame_file, text="求解最优解", command=self._solve_knapsack).grid(row=0, column=5, padx=5)
-        tk.Button(frame_file, text="导出TXT", command=self._export_txt).grid(row=0, column=6, padx=5)
-        tk.Button(frame_file, text="导出Excel", command=self._export_excel).grid(row=0, column=7, padx=5)  # Excel按钮已存在
+        tk.Button(frame_file, text="导出结果", command=self._export_result).grid(row=0, column=6, padx=5)  # 合并导出
 
         # 容量输入
         frame_capacity = tk.Frame(self.root, padx=10, pady=10)
@@ -103,47 +103,50 @@ class KnapsackUI:
         self.text_result.insert(tk.END, "====================\n")
         self.text_result.see(tk.END)
 
-    # ==================== 导出TXT ====================
-    def _export_txt(self):
+    # ==================== 统一导出结果（核心修改） ====================
+    def _export_result(self):
+        """导出结果：弹出格式选择窗口"""
         if not hasattr(self, 'solver') or self.solver.optimal_value == 0:
             messagebox.showwarning("警告", "请先求解最优解！")
             return
-        file_path = filedialog.asksaveasfilename(
-            title="导出TXT结果",
-            defaultextension=".txt",
-            filetypes=[("文本文件", "*.txt")]
-        )
-        if file_path:
-            result = {
-                "max_val": self.solver.optimal_value,
-                "time": self.solver.solve_time,
-                "items": self.solver.selected_items
-            }
-            if export_to_txt(result, file_path):
-                messagebox.showinfo("成功", "TXT文件导出成功！")
-            else:
-                messagebox.showerror("错误", "TXT文件导出失败！")
 
-    # ==================== 导出Excel ====================
-    def _export_excel(self):
-        if not hasattr(self, 'solver') or self.solver.optimal_value == 0:
-            messagebox.showwarning("警告", "请先求解最优解！")
-            return
-        file_path = filedialog.asksaveasfilename(
-            title="导出Excel结果",
-            defaultextension=".xlsx",
-            filetypes=[("Excel文件", "*.xlsx")]
+        # 弹出格式选择
+        choice = messagebox.askquestion(
+            "选择导出格式",
+            "请选择导出格式：\n\n是(Y) = Excel\n否(N) = TXT",
+            icon="question"
         )
-        if file_path:
-            result = {
-                "max_val": self.solver.optimal_value,
-                "time": self.solver.solve_time,
-                "items": self.solver.selected_items
-            }
-            if export_to_excel(result, file_path):
-                messagebox.showinfo("成功", "Excel文件导出成功！")
-            else:
-                messagebox.showerror("错误", "Excel文件导出失败！")
+
+        # 构造结果数据
+        result = {
+            "max_val": self.solver.optimal_value,
+            "time": self.solver.solve_time,
+            "items": self.solver.selected_items
+        }
+
+        # 根据选择导出
+        if choice == "yes":
+            file_path = filedialog.asksaveasfilename(
+                title="导出Excel",
+                defaultextension=".xlsx",
+                filetypes=[("Excel文件", "*.xlsx")]
+            )
+            if file_path:
+                if export_to_excel(result, file_path):
+                    messagebox.showinfo("成功", "Excel导出成功！")
+                else:
+                    messagebox.showerror("失败", "Excel导出失败！")
+        else:
+            file_path = filedialog.asksaveasfilename(
+                title="导出TXT",
+                defaultextension=".txt",
+                filetypes=[("文本文件", "*.txt")]
+            )
+            if file_path:
+                if export_to_txt(result, file_path):
+                    messagebox.showinfo("成功", "TXT导出成功！")
+                else:
+                    messagebox.showerror("失败", "TXT导出失败！")
 
 # 启动
 if __name__ == "__main__":
