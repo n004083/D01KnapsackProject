@@ -1,15 +1,16 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-# 导入功能模块
+# 导入所有功能模块
 from data_handler import read_d01kp_data
 from solvers import KnapsackSolver
 from visualization import plot_scatter
+from src.file_exporter import export_to_txt
 
 # 常量定义
 DEFAULT_CAPACITY = 61500
 UI_TITLE = "D{0-1}KP动态规划求解系统"
-UI_SIZE = "900x600"
+UI_SIZE = "1000x600"
 
 class KnapsackUI:
     """D{0-1}KP求解系统UI主类"""
@@ -36,10 +37,12 @@ class KnapsackUI:
         self.label_file = tk.Label(frame_file, text="未选择文件", fg="gray")
         self.label_file.grid(row=0, column=1, sticky=tk.W, padx=5)
 
+        # 功能按钮
         tk.Button(frame_file, text="选择文件", command=self._select_file).grid(row=0, column=2, padx=5)
         tk.Button(frame_file, text="读取数据", command=self._read_data).grid(row=0, column=3, padx=5)
         tk.Button(frame_file, text="绘制散点图", command=self._plot_scatter).grid(row=0, column=4, padx=5)
         tk.Button(frame_file, text="求解最优解", command=self._solve_knapsack).grid(row=0, column=5, padx=5)
+        tk.Button(frame_file, text="导出TXT", command=self._export_txt).grid(row=0, column=6, padx=5)
 
         # ========== 背包容量输入 ==========
         frame_capacity = tk.Frame(self.root, padx=10, pady=10)
@@ -53,7 +56,7 @@ class KnapsackUI:
         frame_result = tk.Frame(self.root, padx=10, pady=10)
         frame_result.pack(fill=tk.BOTH, expand=True)
         tk.Label(frame_result, text="求解结果：").grid(row=0, column=0, sticky=tk.W)
-        self.text_result = tk.Text(frame_result, width=100, height=25)
+        self.text_result = tk.Text(frame_result, width=110, height=25)
         self.text_result.grid(row=1, column=0, columnspan=5, pady=5)
 
     # ==================== 核心功能函数 ====================
@@ -110,6 +113,29 @@ class KnapsackUI:
         self.text_result.insert(tk.END, f"选中物品数：{len(self.solver.selected_items)}\n")
         self.text_result.insert(tk.END, "====================\n")
         self.text_result.see(tk.END)
+
+    # ==================== 新增：导出TXT功能 ====================
+    def _export_txt(self):
+        """导出TXT文件"""
+        if not hasattr(self, 'solver') or self.solver.optimal_value == 0:
+            messagebox.showwarning("警告", "请先求解最优解！")
+            return
+        # 选择保存路径
+        file_path = filedialog.asksaveasfilename(
+            title="导出TXT结果",
+            defaultextension=".txt",
+            filetypes=[("文本文件", "*.txt")]
+        )
+        if file_path:
+            result = {
+                "max_val": self.solver.optimal_value,
+                "time": self.solver.solve_time,
+                "items": self.solver.selected_items
+            }
+            if export_to_txt(result, file_path):
+                messagebox.showinfo("成功", "TXT文件导出成功！")
+            else:
+                messagebox.showerror("错误", "TXT文件导出失败！")
 
 # 启动
 if __name__ == "__main__":
